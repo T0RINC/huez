@@ -1726,7 +1726,8 @@ function crowd(stage){
  let shown=n;const today=TODAY_N+1;
  if(stage===today){const d=new Date(),hr=d.getHours()+d.getMinutes()/60;shown=Math.round(n*Math.min(1,Math.max(.15,(hr-6)/14)))}
  if(stage>today)shown=0;
- return names.slice(0,shown).map(name=>{const z=(R()+R()+R()-1.5)*2;const s=Math.max(45,Math.min(480,Math.round((235+z*75)/5)*5));return {name,score:s,hp:Math.min(21,Math.floor(s/25)),c:1}})}
+ const tiers=[[420,545],[380,480],[300,420],[240,340],[190,290],[150,250],[110,210],[70,170],[40,130]];
+ return names.slice(0,shown).map((name,i)=>{const t=tiers[Math.floor(R()*tiers.length)];const s=Math.round((t[0]+R()*(t[1]-t[0]))/5)*5;return {name,score:s,hp:Math.min(21,Math.floor(s/25)),c:1}})}
 function boardHTML(rows,me){return rows.map(r=>`<li class="${me&&r.name===me?'me':''}${r.c?' c':''}"><span>${esc(String(r.name))}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
 async function loadBoard(stage,el,limit){
 if(!LB_URL)return;
