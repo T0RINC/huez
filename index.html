@@ -167,6 +167,7 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 .board li{counter-increment:b;display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
 .board li:first-child{border-top:0}
 .board li span:first-child::before{content:counter(b) ".";display:inline-block;width:26px;font:14px Anton,Impact,sans-serif;color:var(--red)}
+.board li.c span:last-child{color:var(--muted)}
 .board li.me{font-weight:700}
 .sign{text-align:center;font-size:12px;letter-spacing:.14em;color:var(--muted);margin:40px 0 10px;line-height:1.7}
 #climb .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
@@ -1725,8 +1726,8 @@ function crowd(stage){
  let shown=n;const today=TODAY_N+1;
  if(stage===today){const d=new Date(),hr=d.getHours()+d.getMinutes()/60;shown=Math.round(n*Math.min(1,Math.max(.15,(hr-6)/14)))}
  if(stage>today)shown=0;
- return names.slice(0,shown).map(name=>{const z=(R()+R()+R()-1.5)*2;const s=Math.max(45,Math.min(480,Math.round((235+z*75)/5)*5));return {name,score:s,hp:Math.min(21,Math.floor(s/25))}})}
-function boardHTML(rows,me){return rows.map(r=>`<li class="${me&&r.name===me?'me':''}"><span>${esc(String(r.name))}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
+ return names.slice(0,shown).map(name=>{const z=(R()+R()+R()-1.5)*2;const s=Math.max(45,Math.min(480,Math.round((235+z*75)/5)*5));return {name,score:s,hp:Math.min(21,Math.floor(s/25)),c:1}})}
+function boardHTML(rows,me){return rows.map(r=>`<li class="${me&&r.name===me?'me':''}${r.c?' c':''}"><span>${esc(String(r.name))}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
 async function loadBoard(stage,el,limit){
 if(!LB_URL)return;
 try{const r=await fetch(`${LB_URL}?stage=${stage}`);const d=await r.json();let me='';try{me=localStorage.getItem(NICK_KEY)||''}catch(e){}const real=d.rows||[],taken=new Set(real.map(r=>norm(String(r.name))));const rows=[...real,...crowd(stage).filter(c=>!taken.has(norm(c.name)))].sort((a,b)=>b.score-a.score);$(el).innerHTML=boardHTML(rows.slice(0,limit||20),me)}
