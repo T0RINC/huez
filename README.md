@@ -1,2 +1,3 @@
-# huez
-Huez: daily pro cycling trivia
+# Huez
+
+Daily pro cycling trivia. Play it at https://t0rinc.github.io/huez/
