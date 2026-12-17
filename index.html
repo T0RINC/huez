@@ -1726,8 +1726,9 @@ function crowd(stage){
  let shown=n;const today=TODAY_N+1;
  if(stage===today){const d=new Date(),hr=d.getHours()+d.getMinutes()/60;shown=Math.round(n*Math.min(1,Math.max(.15,(hr-6)/14)))}
  if(stage>today)shown=0;
- const tiers=[[420,545],[380,480],[300,420],[240,340],[190,290],[150,250],[110,210],[70,170],[40,130]];
- return names.slice(0,shown).map((name,i)=>{const t=tiers[Math.floor(R()*tiers.length)];const s=Math.round((t[0]+R()*(t[1]-t[0]))/5)*5;return {name,score:s,hp:Math.min(21,Math.floor(s/25)),c:1}})}
+ // Bell curve centred on a typical player: the most common answer to every prompt, a decent map pin and the mystery rider on clue 3.
+ const day=SCHEDULE[(stage-1)%SCHEDULE.length],base=day.round.filter(q=>q.a).reduce((t,q)=>t+Math.min(...q.a.map(a=>a.p)),0)+40+70,sd=base*.32;
+ return names.slice(0,shown).map(name=>{const u=Math.max(1e-6,R()),v=R(),z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);const s=Math.max(20,Math.round((base+z*sd)/5)*5);return {name,score:s,hp:Math.min(21,Math.floor(s/25)),c:1}})}
 function boardHTML(rows,me){return rows.map(r=>`<li class="${me&&r.name===me?'me':''}${r.c?' c':''}"><span>${esc(String(r.name))}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
 async function loadBoard(stage,el,limit){
 if(!LB_URL)return;
