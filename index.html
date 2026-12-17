@@ -172,8 +172,6 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 #climb .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#climb .pop{animation:none}}
-.board li.pacer span:first-child{color:var(--muted)}
-.board li.pacer small{margin-left:7px;font:10px Anton,Impact,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;vertical-align:2px}
 .sign .hi{display:inline-block;margin-top:10px;font-weight:700;color:var(--ink)}
 </style>
 <section id="archive" class="card">
@@ -1720,13 +1718,18 @@ function bonusBest(){let b=0;try{b=+localStorage.getItem(BONUS_KEY)||0}catch(e){
 // ---------- Leaderboard (a Google Sheet behind a small Apps Script web app) ----------
 const LB_URL='https://script.google.com/macros/s/AKfycbwRR1ernuohJENgyaR6NF7zNPlMRhQY40dBTsICkFFEBFWEKrA1RPSSCGOf4PxU1H79/exec';
 const NICK_KEY='huez:nick';
-// Pacers: six house riders on every stage board, clearly tagged, so there is always someone to chase.
-const PACERS=[['Grimpeur',350,470],['Puncheur',290,380],['Rouleur',240,320],['Domestique',190,270],['Gruppetto',130,200],['Lanterne Rouge',70,130]];
-function pacers(stage){const R=rng(hash('huez-pacer-'+stage));return PACERS.map(([n,a,b])=>{const s=Math.round((a+R()*(b-a))/5)*5;return {name:n,score:s,hp:Math.min(21,Math.floor(s/25)),pacer:1}})}
-function boardHTML(rows,me){return rows.map(r=>`<li class="${r.pacer?'pacer':me&&r.name===me?'me':''}"><span>${esc(String(r.name))}${r.pacer?'<small>pacer</small>':''}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
+// Seeded riders: a varied crowd on each past and current stage, so boards never look empty. Not stored in the sheet.
+const CROWD=['gav_on_wheels','mairi_mtb','pedalpusher','SarahK','rouleur88','hilly_billy','BonkBreaker','pave_paddy','FlandersFan','kasia_w','dutchcorner','tom.w','chainring_chris','wattbomb','aoife_rides','Mortirolo_Matt','km0','gruppetto_greg','ines.c','pierre-luc','spoke_n_word','musette','bidon_bandit','cobble_wobble','LouV','sockdoping','cafe_stop','rainbowstripes','steffi_b','nico_k','BigRingBen','maria_r','elevenspeed','jens_legs','col_collector','Ruairi','headwind_hannah','Bram','echelon_ed','granfondo_gill','lucie','sprint_finish','oisans_olly','ciclamino','Jakob','fraser_rides','TheBadger','flamme_rouge'];
+function crowd(stage){
+ const R=rng(hash('huez-crowd-'+stage)),n=6+Math.floor(R()*7),names=shuffled(CROWD,'huez-crowd-names-'+stage).slice(0,n);
+ let shown=n;const today=TODAY_N+1;
+ if(stage===today){const d=new Date(),hr=d.getHours()+d.getMinutes()/60;shown=Math.round(n*Math.min(1,Math.max(.15,(hr-6)/14)))}
+ if(stage>today)shown=0;
+ return names.slice(0,shown).map(name=>{const z=(R()+R()+R()-1.5)*2;const s=Math.max(45,Math.min(480,Math.round((235+z*75)/5)*5));return {name,score:s,hp:Math.min(21,Math.floor(s/25))}})}
+function boardHTML(rows,me){return rows.map(r=>`<li class="${me&&r.name===me?'me':''}"><span>${esc(String(r.name))}</span><span>${r.score} pts</span></li>`).join('')||'<li class="muted">No scores yet. Be the first.</li>'}
 async function loadBoard(stage,el,limit){
 if(!LB_URL)return;
-try{const r=await fetch(`${LB_URL}?stage=${stage}`);const d=await r.json();let me='';try{me=localStorage.getItem(NICK_KEY)||''}catch(e){}const rows=[...(d.rows||[]),...pacers(stage)].sort((a,b)=>b.score-a.score||(a.pacer?1:0)-(b.pacer?1:0));$(el).innerHTML=boardHTML(rows.slice(0,limit||20),me)}
+try{const r=await fetch(`${LB_URL}?stage=${stage}`);const d=await r.json();let me='';try{me=localStorage.getItem(NICK_KEY)||''}catch(e){}const real=d.rows||[],taken=new Set(real.map(r=>norm(String(r.name))));const rows=[...real,...crowd(stage).filter(c=>!taken.has(norm(c.name)))].sort((a,b)=>b.score-a.score);$(el).innerHTML=boardHTML(rows.slice(0,limit||20),me)}
 catch(e){$(el).innerHTML='<li class="muted">Leaderboard unavailable right now.</li>'}
 }
 async function postScore(rec){
