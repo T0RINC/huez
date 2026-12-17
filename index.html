@@ -577,9 +577,15 @@ const TEXT=[
 {n:'Shimano',p:5,al:['dura ace','dura-ace','ultegra']},
 {n:'SRAM',p:15,al:['red etap','etap']},
 {n:'Campagnolo',p:25,al:['campag','campy','super record']}]},
-{q:'Name one of the two men with more than 30 Tour de France stage wins.',a:[
-{n:'Mark Cavendish',p:10,al:['cavendish','cav']},
-{n:'Eddy Merckx',p:35,al:['merckx']}]},
+{q:'Name a man with 20 or more men’s Tour de France stage wins (to the end of 2025).',a:[
+{n:'Mark Cavendish',p:5,al:['cavendish','cav']},
+{n:'Eddy Merckx',p:5,al:['merckx']},
+{n:'Bernard Hinault',p:20,al:['hinault']},
+{n:'Tadej Pogačar',p:15,al:['pogacar','pogi']},
+{n:'Lance Armstrong',p:35,al:['armstrong'],s:1},
+{n:'André Darrigade',p:70,al:['darrigade']},
+{n:'André Leducq',p:75,al:['leducq']},
+{n:'Nicolas Frantz',p:80,al:['frantz']}]},
 {q:'Name a Belgian man who has won Paris–Roubaix since 2000.',a:[
 {n:'Tom Boonen',p:5,al:['boonen','tommeke']},
 {n:'Greg Van Avermaet',p:25,al:['van avermaet','gva']},
@@ -804,55 +810,184 @@ const TEXT=[
 {n:'Simon Yates',p:45,al:['yates','s yates']},
 {n:'Greg Van Avermaet',p:55,al:['van avermaet','gva']},
 {n:'Juan Ayuso',p:60,al:['ayuso']}]},
-{q:'Name one of the two Australians who have won men’s Paris–Roubaix.',a:[
+{q:'Name an Australian man who has won a Monument.',a:[
+{n:'Simon Gerrans',p:20,al:['gerrans']},
 {n:'Mathew Hayman',p:30,al:['hayman','matt hayman']},
-{n:'Stuart O’Grady',p:50,al:['o grady','ogrady','stuart ogrady']}]},
-{q:'Name a Danish man who has won the Tour de France.',a:[
-{n:'Jonas Vingegaard',p:10,al:['vingegaard']},
-{n:'Bjarne Riis',p:40,al:['riis']}]},
-{sponsor:1,q:'Alpecin is a long-time team sponsor. What does Alpecin make?',a:[
-{n:'Caffeine shampoo',p:60,al:['shampoo','caffeine shampoo','hair loss shampoo','anti hair loss shampoo']},
-{n:'Hair products',p:30,al:['hair care','haircare','hair','cosmetics','toiletries','hair loss products']}]},
-{sponsor:1,q:'Soudal sponsors the Quick-Step team. What does Soudal make?',a:[
-{n:'Sealants, adhesives and foams',p:60,al:['sealant','sealants','silicone','adhesive','adhesives','glue','expanding foam','pu foam','foam','caulk']},
-{n:'Building products',p:30,al:['building materials','construction','construction products','diy','diy products','chemicals']}]},
-{sponsor:1,q:'Quick-Step has backed a Belgian team for over 20 years. What does Quick-Step make?',a:[
-{n:'Laminate flooring',p:60,al:['laminate','laminate floors','flooring','floors','floor','parquet','vinyl flooring','wood flooring']},
-{n:'Home products',p:20,al:['interiors','home improvement','building products']}]},
-{sponsor:1,q:'Bora co-sponsors Red Bull–Bora–hansgrohe. What does Bora make?',a:[
-{n:'Cooktops with built-in extractors',p:60,al:['hobs','hob','cooktop','cooktops','extractor','extractors','extractor hobs','cooker hoods','cooker hood','extractor fans','induction hobs','venting hobs']},
-{n:'Kitchen appliances',p:30,al:['kitchen','kitchens','appliances','kitchen equipment']}]},
-{sponsor:1,q:'hansgrohe co-sponsors Red Bull–Bora–hansgrohe. What does hansgrohe make?',a:[
-{n:'Taps and showers',p:55,al:['taps','tap','showers','shower','shower heads','faucets','mixers']},
-{n:'Bathroom fittings',p:30,al:['bathroom','bathrooms','plumbing','sanitary ware','bathroom products','kitchen and bathroom fittings']}]},
-{sponsor:1,q:'Visma sponsors Visma–Lease a Bike. What does Visma do?',a:[
-{n:'Accounting and business software',p:60,al:['accounting software','payroll software','business software','erp','accounting','payroll']},
-{n:'Software',p:30,al:['it','tech','technology','software company','saas']}]},
-{sponsor:1,q:'Jumbo sponsored the team that became Visma–Lease a Bike. What is Jumbo?',a:[
-{n:'Dutch supermarket chain',p:40,al:['supermarket','supermarkets','grocery','groceries','grocer','food retailer','supermarket chain']}]},
-{sponsor:1,q:'Lidl sponsors Lidl–Trek. What is Lidl?',a:[
-{n:'Discount supermarket chain',p:20,al:['supermarket','supermarkets','grocery','groceries','discount supermarket','grocer','food retailer']}]},
-{sponsor:1,q:'Ineos sponsors the British WorldTour team. What does Ineos make?',a:[
-{n:'Chemicals and petrochemicals',p:45,al:['chemicals','chemical','petrochemicals','plastics','oil and gas','oil','petrochemical']},
-{n:'Off-road cars (Grenadier)',p:35,al:['cars','car','4x4','grenadier','vehicles','off road vehicles']}]},
-{sponsor:1,q:'Cofidis has sponsored a French team since 1997. What does Cofidis do?',a:[
-{n:'Consumer credit and loans',p:55,al:['loans','loan','credit','consumer credit','personal loans','lending','consumer finance']},
-{n:'Financial services',p:30,al:['finance','bank','banking','financial']}]},
-{sponsor:1,q:'Jayco sponsors Jayco–AlUla. What does Jayco make?',a:[
-{n:'Caravans and motorhomes',p:55,al:['caravans','caravan','motorhomes','motorhome','campervans','rvs','rv','recreational vehicles','camper trailers']}]},
-{sponsor:1,q:'FDJ sponsors the French team Groupama–FDJ. What is FDJ?',a:[
-{n:'French national lottery',p:45,al:['lottery','national lottery','lotto','la francaise des jeux']},
-{n:'Gambling and betting',p:30,al:['gambling','betting','gaming','sports betting','scratchcards']}]},
-{sponsor:1,q:'Groupama co-sponsors Groupama–FDJ. What does Groupama do?',a:[
-{n:'Insurance',p:40,al:['insurer','insurance company','mutual insurance','insurance group']}]},
-{sponsor:1,q:'Deceuninck once sponsored the Quick-Step team. What does Deceuninck make?',a:[
-{n:'PVC window frames',p:65,al:['window frames','windows','pvc windows','upvc windows','window profiles','doors and windows']},
-{n:'Building products',p:30,al:['building materials','pvc','construction products']}]},
-{sponsor:1,q:'Mapei sponsored a famous 1990s team. What does Mapei make?',a:[
-{n:'Tile adhesives and building chemicals',p:60,al:['tile adhesive','tile adhesives','adhesives','glue','grout','mortar','construction chemicals']},
-{n:'Building products',p:30,al:['building materials','construction','chemicals']}]},
-{sponsor:1,q:'Festina sponsored a notorious 1990s team. What does Festina make?',a:[
-{n:'Watches',p:40,al:['watch','wristwatches','timepieces','clocks']}]}
+{n:'Stuart O’Grady',p:40,al:['o grady','ogrady','stuart ogrady']},
+{n:'Matthew Goss',p:50,al:['goss','matt goss']}]},
+{q:'Name a Danish man who has won a Grand Tour or a Monument.',a:[
+{n:'Jonas Vingegaard',p:5,al:['vingegaard']},
+{n:'Bjarne Riis',p:30,al:['riis']},
+{n:'Jakob Fuglsang',p:35,al:['fuglsang']},
+{n:'Kasper Asgreen',p:40,al:['asgreen']},
+{n:'Rolf Sørensen',p:60,al:['sorensen','rolf sorensen']}]},
+{q:'Name a winner of women’s Liège–Bastogne–Liège, 2017–2024.',a:[
+{n:'Annemiek van Vleuten',p:15,al:['van vleuten','avv']},
+{n:'Demi Vollering',p:15,al:['vollering']},
+{n:'Anna van der Breggen',p:25,al:['van der breggen','vdb']},
+{n:'Lizzie Deignan',p:35,al:['deignan','lizzie armitstead','armitstead']},
+{n:'Grace Brown',p:45,al:['brown']}]},
+{q:'Name a winner of women’s La Flèche Wallonne, 2010–2024.',a:[
+{n:'Anna van der Breggen',p:10,al:['van der breggen','vdb']},
+{n:'Marianne Vos',p:25,al:['vos']},
+{n:'Demi Vollering',p:30,al:['vollering']},
+{n:'Annemiek van Vleuten',p:30,al:['van vleuten','avv']},
+{n:'Katarzyna Niewiadoma',p:35,al:['niewiadoma','kasia niewiadoma']},
+{n:'Pauline Ferrand-Prévot',p:50,al:['ferrand prevot','pfp']},
+{n:'Emma Pooley',p:60,al:['pooley']},
+{n:'Evelyn Stevens',p:65,al:['stevens','evie stevens']}]},
+{q:'Name a winner of women’s Gent–Wevelgem, 2015–2023.',a:[
+{n:'Marianne Vos',p:15,al:['vos']},
+{n:'Elisa Balsamo',p:35,al:['balsamo']},
+{n:'Chantal van den Broek-Blaak',p:45,al:['blaak','chantal blaak','van den broek blaak']},
+{n:'Kirsten Wild',p:45,al:['wild']},
+{n:'Jolien D’Hoore',p:50,al:['dhoore','d hoore']},
+{n:'Marta Bastianelli',p:55,al:['bastianelli']},
+{n:'Lotta Henttala',p:65,al:['lepisto','lotta lepisto','henttala']},
+{n:'Floortje Mackaij',p:70,al:['mackaij']}]},
+{q:'Name a winner of women’s Amstel Gold Race, 2017–2023.',a:[
+{n:'Marianne Vos',p:15,al:['vos']},
+{n:'Demi Vollering',p:20,al:['vollering']},
+{n:'Anna van der Breggen',p:30,al:['van der breggen','vdb']},
+{n:'Katarzyna Niewiadoma',p:35,al:['niewiadoma','kasia niewiadoma']},
+{n:'Chantal van den Broek-Blaak',p:50,al:['blaak','chantal blaak','van den broek blaak']},
+{n:'Marta Cavalli',p:55,al:['cavalli']}]},
+{q:'Name a country that won the mixed team relay at the road world championships, 2019–2024.',a:[
+{n:'Netherlands',p:20,al:['holland','the netherlands','dutch']},
+{n:'Switzerland',p:30,al:['swiss']},
+{n:'Germany',p:35,al:['german']},
+{n:'Australia',p:40,al:['australian','aus']}]},
+{q:'Name an elite winner of the UCI Gravel World Championships, 2022–2024.',a:[
+{n:'Mathieu van der Poel',p:10,al:['van der poel','mvdp']},
+{n:'Marianne Vos',p:20,al:['vos']},
+{n:'Pauline Ferrand-Prévot',p:30,al:['ferrand prevot','pfp']},
+{n:'Matej Mohorič',p:35,al:['mohoric']},
+{n:'Katarzyna Niewiadoma',p:45,al:['niewiadoma','kasia niewiadoma']},
+{n:'Gianni Vermeersch',p:60,al:['vermeersch']}]},
+{q:'Name a winner of the men’s Tour Down Under, 2015–2025.',a:[
+{n:'Richie Porte',p:15,al:['porte']},
+{n:'Daryl Impey',p:35,al:['impey']},
+{n:'Simon Gerrans',p:35,al:['gerrans']},
+{n:'Rohan Dennis',p:40,al:['dennis']},
+{n:'Jay Vine',p:40,al:['vine']},
+{n:'Stephen Williams',p:55,al:['williams','steve williams']},
+{n:'Jhonatan Narváez',p:55,al:['narvaez']}]},
+{q:'Name a winner of the women’s Tour Down Under, 2016–2025.',a:[
+{n:'Amanda Spratt',p:20,al:['spratt']},
+{n:'Grace Brown',p:30,al:['brown']},
+{n:'Sarah Gigante',p:40,al:['gigante']},
+{n:'Ruth Winder',p:55,al:['winder']},
+{n:'Katrin Garfoot',p:60,al:['garfoot']},
+{n:'Noemi Rüegg',p:60,al:['ruegg']}]},
+{q:'Name an Olympic BMX racing champion (any gender).',a:[
+{n:'Mariana Pajón',p:20,al:['pajon']},
+{n:'Māris Štrombergs',p:30,al:['strombergs']},
+{n:'Bethany Shriever',p:35,al:['shriever','beth shriever']},
+{n:'Niek Kimmann',p:45,al:['kimmann']},
+{n:'Connor Fields',p:50,al:['fields']},
+{n:'Saya Sakakibara',p:45,al:['sakakibara']},
+{n:'Joris Daudet',p:60,al:['daudet']},
+{n:'Anne-Caroline Chausson',p:60,al:['chausson']}]},
+{q:'Name a winner of the men’s Tour de Suisse, 2015–2025.',a:[
+{n:'Egan Bernal',p:20,al:['bernal']},
+{n:'Geraint Thomas',p:20,al:['thomas','g','g thomas']},
+{n:'Richie Porte',p:30,al:['porte']},
+{n:'Richard Carapaz',p:35,al:['carapaz']},
+{n:'Adam Yates',p:35,al:['yates','a yates']},
+{n:'Mattias Skjelmose',p:45,al:['skjelmose']},
+{n:'João Almeida',p:45,al:['almeida']},
+{n:'Miguel Ángel López',p:55,al:['lopez','superman lopez']},
+{n:'Simon Špilak',p:65,al:['spilak']}]},
+{sponsor:1,q:'Name a product or industry of any sponsor in a 2026 men’s WorldTour team name.',a:[
+{n:'Supermarkets',p:10,al:['supermarket','grocery','groceries','grocer','food retail','online supermarket','grocery delivery']},
+{n:'Bikes',p:10,al:['bike','bicycles','bicycle','bike manufacturer','bike brand','cycles']},
+{n:'Energy drinks',p:10,al:['energy drink','drinks','soft drinks']},
+{n:'Lottery and gambling',p:20,al:['lottery','national lottery','lotto','gambling','betting','gaming']},
+{n:'Telecoms',p:25,al:['telecom','telecommunications','mobile phones','mobile network','phone network','phones']},
+{n:'Airline',p:25,al:['airlines','aviation','flights','air travel']},
+{n:'Shampoo and hair care',p:25,al:['shampoo','caffeine shampoo','hair care','haircare','hair products']},
+{n:'Chemicals',p:30,al:['chemical','petrochemicals','petrochemical','plastics']},
+{n:'Software',p:30,al:['accounting software','business software','tech','technology','it','saas','shipping software']},
+{n:'Sports retail',p:20,al:['sports shop','sporting goods','sports equipment','sportswear retail','sports retailer']},
+{n:'Insurance',p:35,al:['insurer','insurance company']},
+{n:'Education and language schools',p:40,al:['education','language schools','language courses','student travel','educational travel','study abroad']},
+{n:'Postal service',p:40,al:['post','postal','mail','parcels','parcel delivery','post office']},
+{n:'Oil and gas',p:45,al:['oil','gas','energy','energy investment','natural gas','petroleum']},
+{n:'Off-road cars',p:45,al:['cars','car','4x4','4x4s','off road vehicles','vehicles','grenadier']},
+{n:'Laminate flooring',p:45,al:['flooring','floors','floor','laminate','parquet','vinyl flooring']},
+{n:'Bike leasing',p:45,al:['bike lease','leasing','lease bikes','bike rental','cycle to work']},
+{n:'Container shipping',p:50,al:['shipping','freight','logistics','container ships','maritime shipping']},
+{n:'Sealants and adhesives',p:50,al:['sealant','sealants','silicone','adhesive','adhesives','glue','expanding foam','caulk']},
+{n:'Taps and showers',p:50,al:['taps','showers','shower','faucets','bathroom fittings','plumbing','sanitary ware']},
+{n:'Caravans and motorhomes',p:50,al:['caravans','caravan','motorhomes','motorhome','campervans','rvs','rv','camper trailers']},
+{n:'Kitchen hobs and extractors',p:55,al:['hobs','hob','cooktops','cooktop','extractor fans','extractors','cooker hoods','kitchen appliances','venting hobs']},
+{n:'Tourism',p:55,al:['tourist destination','travel destination','heritage tourism']},
+{n:'Fuel stations',p:60,al:['petrol stations','gas stations','fuel','petrol','service stations','ev charging','charging stations']},
+{n:'Horticulture and peat moss',p:75,al:['horticulture','peat','peat moss','gardening','growing media','packaging machinery','packaging equipment']}]},
+{sponsor:1,q:'Name a product or industry of any sponsor in a 2026 Women’s WorldTour team name.',a:[
+{n:'Supermarkets',p:10,al:['supermarket','grocery','groceries','grocer','online supermarket','grocery delivery']},
+{n:'Bikes',p:10,al:['bike','bicycles','bicycle','bike manufacturer','bike brand','womens bikes']},
+{n:'Insurance',p:25,al:['insurer','insurance company']},
+{n:'Telecoms',p:25,al:['telecom','telecommunications','mobile phones','mobile network','phones']},
+{n:'Bike components',p:30,al:['groupsets','groupset','components','bike parts','gears','drivetrains']},
+{n:'Lottery and gambling',p:30,al:['lottery','national lottery','gambling','betting','gaming']},
+{n:'Software',p:30,al:['accounting software','business software','tech','technology','it','saas']},
+{n:'HR and payroll services',p:45,al:['hr','payroll','human resources','hr services','time and attendance','workforce software']},
+{n:'Education and language schools',p:40,al:['education','language schools','language courses','student travel','study abroad']},
+{n:'Postal service',p:40,al:['post','postal','mail','parcels','parcel delivery']},
+{n:'Sealants and adhesives',p:50,al:['sealant','sealants','silicone','adhesive','adhesives','glue','caulk']},
+{n:'Caravans and motorhomes',p:50,al:['caravans','caravan','motorhomes','motorhome','campervans','rvs','rv']},
+{n:'Bike leasing',p:45,al:['bike lease','leasing','lease bikes','bike rental']},
+{n:'Tourism',p:55,al:['tourist destination','travel destination']},
+{n:'Fuel stations',p:60,al:['petrol stations','gas stations','fuel','petrol','service stations','ev charging']},
+{n:'Oat milk',p:55,al:['oat drinks','plant milk','dairy alternatives','oat drink','plant based milk']},
+{n:'Health tech',p:60,al:['healthcare','health','biometrics','health monitoring','health technology']},
+{n:'Sovereign investment fund',p:65,al:['investment fund','investment','sovereign wealth fund','investor','holding company']},
+{n:'Water and waste management',p:65,al:['water','waste','waste management','water treatment','recycling','utilities']},
+{n:'Cryptocurrency exchange',p:65,al:['crypto','cryptocurrency','crypto exchange','bitcoin']},
+{n:'Horticulture and peat moss',p:75,al:['horticulture','peat','peat moss','gardening','growing media','packaging machinery']}]},
+{sponsor:1,q:'Name the business of a title sponsor of a men’s Tour de France winner’s team, 1990–2025.',a:[
+{n:'TV and broadcasting',p:10,al:['tv','television','broadcasting','satellite tv','pay tv','media','tv channel','sky']},
+{n:'Banking',p:15,al:['bank','banks','savings bank','finance','financial services']},
+{n:'Airline',p:15,al:['airlines','aviation','flights']},
+{n:'Telecoms',p:20,al:['telecom','telecommunications','phones','mobile phones']},
+{n:'Postal service',p:25,al:['post','postal','mail','us mail'],s:1},
+{n:'Supermarkets',p:25,al:['supermarket','grocery','groceries','retail chain','hypermarkets']},
+{n:'Chemicals',p:25,al:['chemical','petrochemicals','plastics']},
+{n:'Software and IT services',p:35,al:['software','it','it services','it consulting','technology','tech']},
+{n:'Kazakh state funding',p:40,al:['kazakhstan','government','state','sovereign wealth fund','country']},
+{n:'Bikes',p:40,al:['bike','bicycles','bike manufacturer','bianchi','bmc']},
+{n:'Oil and gas',p:65,al:['oil','gas','energy','energy investment']},
+{n:'Tourism',p:70,al:['tourism board','balearic islands','regional tourism']},
+{n:'Clothing',p:70,al:['clothes','childrens clothing','kids clothes','fashion']},
+{n:'Hearing aids',p:75,al:['hearing aid','hearing','audiology'],s:1}]},
+{sponsor:1,q:'Name the business of a title sponsor of a Tour de France Femmes winner’s team, 2022–2025.',a:[
+{n:'Telecoms',p:20,al:['telecom','telecommunications','phones','mobile phones','mobile network']},
+{n:'Bikes',p:20,al:['bike','bicycles','bike manufacturer','bike brand']},
+{n:'Software',p:35,al:['accounting software','business software','tech','technology','it','saas']},
+{n:'HR and payroll services',p:45,al:['hr','payroll','human resources','hr services']},
+{n:'Bike components',p:45,al:['groupsets','groupset','components','bike parts','gears']},
+{n:'Bike leasing',p:55,al:['bike lease','leasing','lease bikes','bike rental']}]},
+{sponsor:1,q:'Name the business of a title sponsor of a team Eddy Merckx rode for.',a:[
+{n:'Cars',p:15,al:['car','car maker','cars manufacturer','automotive','vehicles']},
+{n:'Espresso machines',p:35,al:['coffee machines','coffee machine','espresso','coffee','espresso machine']},
+{n:'Salami and cured meats',p:45,al:['salami','cured meats','meat','sausages','salumi','charcuterie','food']},
+{n:'Tyres',p:40,al:['tyre','tires','tire']},
+{n:'Oil and fuel',p:45,al:['oil','fuel','petrol','petroleum','gas']},
+{n:'Clothing retail',p:55,al:['clothing','clothes','fashion','department store','clothes shop']},
+{n:'Bikes',p:50,al:['bike','bicycles','bike manufacturer']}]},
+{sponsor:1,q:'Name the business of a title sponsor of a top-tier team Mark Cavendish rode for.',a:[
+{n:'TV and broadcasting',p:10,al:['tv','television','broadcasting','satellite tv','pay tv','media']},
+{n:'Telecoms',p:20,al:['telecom','telecommunications','mobile network','phone network']},
+{n:'Smartphones',p:35,al:['smartphone','phones','mobile phones','phone maker','handsets']},
+{n:'Outdoor clothing',p:35,al:['clothing','sportswear','outdoor wear','clothes','apparel','jackets']},
+{n:'Laminate flooring',p:30,al:['flooring','floors','floor','laminate']},
+{n:'Gulf or Kazakh state funding',p:30,al:['government','state','country','bahrain','kazakhstan','sovereign wealth fund']},
+{n:'Cars',p:40,al:['car','supercars','automotive','car maker','mclaren']},
+{n:'Pharmaceuticals',p:45,al:['pharma','pharmaceutical','medicines','drugs','over the counter medicines']},
+{n:'IT services',p:50,al:['it','technology','tech','it consulting','software','data centres']},
+{n:'PVC window frames',p:55,al:['windows','window frames','pvc windows','upvc windows','building products']},
+{n:'Sports nutrition',p:60,al:['nutrition','supplements','energy gels','sports supplements','protein']}]}
 ];
 
 // ---------- Maps ----------
@@ -1168,7 +1303,7 @@ const themesOf=q=>{const t=new Set(THEMES.filter(([,re])=>re.test(q.q)).map(([k]
 const genderOf=q=>/women’s|Femmes/.test(q.q)?'w':/\bmen’s\b|\bman\b|\bmen\b/.test(q.q)?'m':'x';
 function shuffled(list,seed){const R=rng(hash(seed)),a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const SCHEDULE=(()=>{
-const pool=shuffled(TEXT,'huez-text-v2'),maps=shuffled(MAPQS,'huez-map-v2'),riders=shuffled(RIDERS,'huez-rider-v2');
+const pool=shuffled(TEXT,'huez-text-v5'),maps=shuffled(MAPQS,'huez-map-v2'),riders=shuffled(RIDERS,'huez-rider-v2');
 const days=[];let prevMap=null;
 while(pool.length>=5){
 const picks=[],used=new Set();let men=0;
