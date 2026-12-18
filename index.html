@@ -64,6 +64,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 <li>Every 25 points is a virage (hairpin) of Alpe d’Huez. Answers come out at the finish.</li>
 </ul>
 <p id="homemsg" class="muted"></p>
+<p id="streak" class="streak"></p>
 <div id="homelb" hidden><p class="label" style="margin-top:6px">Today’s leaderboard</p><ol id="homeboard" class="board"></ol></div>
 <button id="start">Clip in</button>
 </section>
@@ -127,6 +128,8 @@ input:focus{box-shadow:0 0 0 3px rgba(200,65,43,.2)}
 .chips span b{color:var(--red);font-weight:700;margin-left:5px}
 .chips span.on{background:var(--ink);color:var(--cream)}
 .chips span.on b{color:#f3b19f}
+.streak{margin:6px 0 0;font:14px Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.streak:empty{display:none}
 .foot{font-size:13px;color:var(--muted);margin-top:8px}
 pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;font:15px/1.55 "DM Sans",sans-serif;white-space:pre-wrap;margin:16px 0 12px}
 </style>
@@ -134,6 +137,7 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 <p class="label" id="resLabel"></p>
 <p class="score" id="finalscore"></p>
 <p id="finalvirage" class="muted"></p>
+<p id="resstreak" class="streak"></p>
 <pre class="share" id="sharebox"></pre>
 <div class="actions" style="margin-top:0"><button id="share">Copy result</button><button id="back" class="ghost">All stages</button></div>
 <span id="sharemsg" class="muted"></span>
@@ -1628,6 +1632,11 @@ rows.push(`<li><span class="d">Stage ${n+1}<small>${labelOf(ds)}</small></span>$
 $('past').innerHTML=rows.join('')||'<li class="muted">No past stages yet.</li>';
 $('past').querySelectorAll('button').forEach(b=>b.onclick=()=>openStage(b.dataset.day));
 }
+// ---------- Streak: days in a row you've ridden that day's stage (catching up on old stages doesn't count) ----------
+function onDay(n){const ds=dateOf(n),v=saved(ds);return !!v&&(!v.on||v.on===ds)}
+function streak(){let n=onDay(TODAY_N)?TODAY_N:TODAY_N-1,c=0;while(n>=0&&onDay(n)){c++;n--}let best=0,run=0;for(let i=0;i<=TODAY_N;i++){run=onDay(i)?run+1:0;best=Math.max(best,run)}return {cur:c,best,today:onDay(TODAY_N)}}
+function streakLine(){const s=streak();if(!s.cur)return s.best>1?`Best streak: ${s.best} days`:'';const d=s.cur===1?'1 day':`${s.cur} days`;
+return s.today?`🔥 ${d} in a row${s.best>s.cur?` · best ${s.best}`:''}`:`🔥 ${d} in a row. Ride today’s stage to keep it going.`}
 function home(){
 setStage(TODAY);
 show('home');
@@ -1636,6 +1645,7 @@ $('homeLabel').textContent=`Today · Stage ${TODAY_N+1}`;
 const v=saved(TODAY);
 $('homemsg').textContent=v?`You’ve ridden today’s stage: ${v.score} points, ${placeName(v.hp)}.`:'';
 $('start').textContent=v?'See your stage':'Clip in';
+$('streak').textContent=streakLine();
 climbFor(v?v.score:0);
 renderPast();bonusBest();
 $('homelb').hidden=!LB_URL;loadBoard(TODAY_N+1,'homeboard',5);$('giveup').textContent='Give up';
@@ -1842,13 +1852,14 @@ loadBoard(dayIdx(rec.day)+1,'board');
 }
 
 function complete(){
-const rec={day:STAGE_DAY,score:S.score,hp:hpOf(S.score),log:S.log,mys:S.mys};
+const rec={day:STAGE_DAY,score:S.score,hp:hpOf(S.score),log:S.log,mys:S.mys,on:TODAY};
 save(rec);S.mode='done';showResult(rec);try{window.scrollTo(0,0)}catch(e){}
 }
 function shareText(rec){
 const dots=rec.log.filter(e=>e.qi>=0).map(e=>tierOf(e.p)[2]).join('');
 const m=rec.mys?(rec.mys.won?`🕵️ ${rec.mys.k+1} clue${rec.mys.k?'s':''}`:'🕵️ ✗'):'';
-return `Huez · Stage ${dayIdx(rec.day)+1} · ${labelOf(rec.day)}\n${dots}  ${m}\n${rec.score} pts · ${placeName(rec.hp)} 🏔️`;
+const st=rec.day===TODAY?streak().cur:0;
+return `Huez · Stage ${dayIdx(rec.day)+1} · ${labelOf(rec.day)}\n${dots}  ${m}\n${rec.score} pts · ${placeName(rec.hp)} 🏔️${st>1?` · 🔥${st}`:''}`;
 }
 function answersFor(q,e){
 if(q.a)return q.a.slice().sort((x,y)=>x.p-y.p).map(a=>`<span class="${a.n===e.a?'on':''}">${a.n}${a.s?' †':''}<b>${a.p}</b></span>`).join('');
@@ -1869,6 +1880,7 @@ const q=ROUND[e.qi];if(q.a&&q.a.some(a=>a.s))stripped=true;
 return `<li><p class="rq">${q.q}</p><p class="ra"><span>${t} ${e.a}</span><span>+${e.p}</span></p><div class="chips">${answersFor(q,e)}</div></li>`;
 }).join('');
 $('stripnote').hidden=!stripped;
+$('resstreak').textContent=rec.day===TODAY?streakLine():'';
 $('sharebox').textContent=shareText(rec);$('sharemsg').textContent='';
 showBoard(rec);
 climbFor(rec.score);
