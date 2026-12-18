@@ -111,9 +111,9 @@ input:focus{box-shadow:0 0 0 3px rgba(200,65,43,.2)}
 <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your one answer" aria-label="Your answer">
 <button id="go">Lock in</button>
 </div>
+<div id="climbwrap" hidden><div id="climbanim"></div></div>
 <div id="fb" class="fb"></div>
 <div class="actions"><button id="next" hidden>Next</button><button id="giveup" class="ghost" hidden>Give up</button></div>
-<div id="climbwrap"><div id="climbanim"></div><p id="climbcap" class="muted"></p></div>
 </section>
 
 <style>
@@ -152,10 +152,7 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 #climb svg,#climbanim svg{display:block;width:100%;height:auto;border-radius:8px}
 #climbanim{cursor:pointer}
 #climbanim .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
-#climbwrap{display:none}
-#play.anim>*{display:none}
-#play.anim>#climbwrap{display:block}
-#climbcap{text-align:center;margin:10px 0 0;font-size:13px;letter-spacing:.04em}
+#climbwrap{margin:14px 0 4px}
 </style>
 <section class="card">
 <p class="label">The climb</p>
@@ -1566,26 +1563,28 @@ CLIMB_LAST=hp;
 }
 
 // Between rounds: ride the rider up from the old spot to the new one, unlocking scenery on the way.
+let ANIM_ID=0;
 function animateClimb(el,from,to,done){
- const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const l0=lenOf(from),l1=lenOf(to),dur=reduce?0:Math.min(2600,900+160*(to-from));
+ const id=++ANIM_ID,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const l0=lenOf(from),l1=lenOf(to),dur=reduce||to<=from?0:Math.min(2600,900+160*(to-from));
  let cur=from;CLIMB_LAST=from;drawClimb(from,el);
  const t0=performance.now();let fin=false;
- const finish=()=>{if(fin)return;fin=true;el.onclick=null;done&&done()};
+ const finish=()=>{if(fin||id!==ANIM_ID)return;fin=true;el.onclick=null;if(cur!==to){CLIMB_LAST=cur;drawClimb(to,el)}done&&done()};
  el.onclick=finish;
- const step=now=>{if(fin)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,len=l0+(l1-l0)*e;
+ const step=now=>{if(fin||id!==ANIM_ID)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,len=l0+(l1-l0)*e;
   let k=cur;while(k<to&&lenOf(k+1)<=len+.01)k++;
   if(k!==cur){CLIMB_LAST=cur;drawClimb(k,el,len);cur=k}
   const g=el.querySelector('.rdr');if(g)g.setAttribute('transform',riderT(len));const f=el.querySelector('.flg');if(f)f.innerHTML=flagSVG(len,cur);
-  if(t<1)requestAnimationFrame(step);else setTimeout(finish,reduce?1100:800)};
+  if(t<1)requestAnimationFrame(step);else finish()};
  requestAnimationFrame(step);
 }
-function rideThen(next){
- const to=hpOf(S.score),from=S.prevHp==null?to:S.prevHp;
- if(S.bonus||to<=from){drawClimb(to);return next()}
- const play=$('play');play.classList.add('anim');$('climbcap').textContent=`${placeName(to)} · tap to skip`;
- animateClimb($('climbanim'),from,to,()=>{play.classList.remove('anim');$('climbanim').innerHTML='';CLIMB_LAST=to;drawClimb(to);next()});
+// Show the climb in place of the answer box (or the map), riding up from the spot before this round.
+function showClimbHere(){
+ const to=hpOf(S.score),from=S.prevHp==null?to:Math.min(S.prevHp,to);
+ $('climbwrap').hidden=false;
+ animateClimb($('climbanim'),from,to,()=>{CLIMB_LAST=to;drawClimb(to)});
 }
+function hideClimbHere(){ANIM_ID++;$('climbwrap').hidden=true;$('climbanim').innerHTML=''}
 
 // ---------- Game flow ----------
 let S={};
@@ -1622,7 +1621,7 @@ try{window.scrollTo(0,0)}catch(e){}
 function nextPrompt(){
 if(S.i>=ROUND.length){if(S.bonus)return finishBonus();startMystery(0);return}
 const cur=ROUND[S.i];
-Object.assign(S,{mode:'prompt',t:TIME,ended:false,guess:null});
+Object.assign(S,{mode:'prompt',t:TIME,ended:false,guess:null,mapClimb:false});hideClimbHere();
 show('play');
 $('pnum').innerHTML=`${pad(S.i+1)}<span> / ${pad(ROUND.length)}</span>`;
 $('pkind').textContent=S.bonus?`Where the hell is Huez? · ${MAPNAME[cur.map]}`:cur.map?`Map round · ${MAPNAME[cur.map]}`:(STAGE_DAY===TODAY?'Prompt':`Stage ${STAGE_N+1} · prompt`);
@@ -1649,7 +1648,7 @@ S.prevHp=hpOf(S.score);S.log.push(entry);S.score+=entry.p;
 $('fb').innerHTML=html;
 $('ans').disabled=true;$('go').disabled=true;$('lockpin').disabled=true;
 $('next').hidden=false;$('next').textContent=S.i>=ROUND.length-1?(S.bonus?'See your score →':'Mystery rider →'):'Next →';
-
+if(!S.bonus&&!ROUND[S.i].map){$('answerrow').hidden=true;showClimbHere()}
 }
 // During play only the score shows. Every answer comes out on the results card.
 function lockText(a,typed){
@@ -1692,7 +1691,7 @@ revealMap(cur,def,same?c:null);
 }
 
 function startMystery(k){
-Object.assign(S,{mode:'mystery',k:k||0,ended:false});clearInterval(S.tid);
+Object.assign(S,{mode:'mystery',k:k||0,ended:false});clearInterval(S.tid);hideClimbHere();
 show('play');
 $('pnum').innerHTML=`${pad(ROUND.length+1)}<span> / ${pad(ROUND.length+1)}</span>`;
 $('pkind').textContent='Mystery rider';$('ptimer').textContent='';$('barwrap').hidden=true;
@@ -1725,6 +1724,7 @@ $('clues').innerHTML=RIDER.clues.map(c=>`<li>${c}</li>`).join('');
 $('fb').innerHTML=won?`<span class="tier">Got them</span> · ${RIDER.name} · +${p}`:`<span class="tier">Unlucky</span> · it was ${RIDER.name}.`;
 $('ans').disabled=true;$('go').disabled=true;$('giveup').hidden=true;
 $('next').hidden=false;$('next').textContent='Finish the climb →';
+$('answerrow').hidden=true;showClimbHere();
 }
 
 // ---------- Bonus: Where the hell is Huez? ----------
@@ -1820,7 +1820,9 @@ $('go').onclick=()=>S.mode==='mystery'?mysterySubmit():submitText();
 $('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('go').click()}});
 $('lockpin').onclick=finishMap;
 $('giveup').onclick=()=>{if(S.mode==='bonusdone')home();else finishMystery(false)};
-$('next').onclick=()=>{if(S.mode==='bonusdone')startBonus();else if(S.mode==='mystery')rideThen(complete);else rideThen(()=>{S.i++;nextPrompt()})};
+$('next').onclick=()=>{if(S.mode==='bonusdone')return startBonus();if(S.mode==='mystery')return complete();
+if(!S.bonus&&ROUND[S.i]&&ROUND[S.i].map&&!S.mapClimb){S.mapClimb=true;$('mapwrap').hidden=true;showClimbHere();return}
+S.i++;nextPrompt()};
 $('bonusgo').onclick=startBonus;
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText($('sharebox').textContent);$('sharemsg').textContent='Copied.'}catch(e){$('sharemsg').textContent='Copy the text above.'}};
 
