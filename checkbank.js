@@ -6,6 +6,9 @@ setTimeout(()=>{const r=w.eval(`(()=>{
  const all=[...TEXT,...MAPQS].map(q=>norm(q.q));const dupQ=all.filter((q,i)=>all.indexOf(q)!==i);
  const seen=SCHEDULE.flatMap(d=>d.round.map(q=>q.q));const twice=seen.filter((q,i)=>seen.indexOf(q)!==i);
  const thin=TEXT.filter(q=>q.a.length<3).map(q=>q.q);
+ const banned=[...TEXT.flatMap(q=>[q.q,...q.a.flatMap(a=>[a.n,...(a.al||[])])]),...MAPQS.flatMap(q=>[q.q,q.name||'',...Object.keys(q.countries||{})]),...RIDERS.flatMap(r=>[r.name,...r.clues])].filter(t=>/United Kingdom|British|Great Britain|Israel|Palestin/i.test(t));
+ const mapIssues=MAPQS.flatMap(q=>{const def=MAPDEF[q.map],out=[];if(q.ll){if(disputedAt(def,q.ll))out.push('disputed: '+q.q);if(!(countryAt(def,q.ll)||nearestCountry(def,...proj(def,...q.ll))))out.push('no country: '+q.q)}
+  if(q.countries)for(const c of Object.keys(q.countries))if(!def.seeds[c])out.push('not on map: '+c+' in '+q.q);return out});
  const openEnded=[...TEXT,...MAPQS].filter(q=>/since \d{4}|onwards|to date|so far/i.test(q.q)).map(q=>q.q);
- return {stages:SCHEDULE.length,frozen:FROZEN.length,unresolved:bad,duplicateQuestions:dupQ,usedTwice:twice,underThreeAnswers:thin,openEndedDates:openEnded}})()`);
- console.log(JSON.stringify(r));process.exit(r.unresolved||r.duplicateQuestions.length||r.usedTwice.length||r.underThreeAnswers.length||r.openEndedDates.length?1:0)},200);
+ return {stages:SCHEDULE.length,frozen:FROZEN.length,unresolved:bad,duplicateQuestions:dupQ,usedTwice:twice,underThreeAnswers:thin,openEndedDates:openEnded,bannedWords:banned,mapIssues}})()`);
+ console.log(JSON.stringify(r));process.exit(r.unresolved||r.duplicateQuestions.length||r.usedTwice.length||r.underThreeAnswers.length||r.openEndedDates.length||r.bannedWords.length||r.mapIssues.length?1:0)},200);
