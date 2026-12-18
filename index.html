@@ -154,7 +154,7 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 #climbanim .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
 #climbwrap{margin:14px 0 4px}
 </style>
-<section class="card">
+<section class="card" id="climbcard">
 <p class="label">The climb</p>
 <h2 class="display" style="font-size:28px">Alpe d’Huez</h2>
 <div id="climb"></div>
@@ -1530,7 +1530,10 @@ function sceneryLayer(hp,kind){
  return out;
 }
 
-function lenOf(hp){const {V,C}=ROAD;const L0=C[V[3]],L1=C[V[APPROACH.length]],LE=C[C.length-1];return hp<=0?L0:L1+(Math.min(hp,21)-1)/20*(LE-L1)}
+function lenOf(hp){const {V,C}=ROAD;const L0=C[V[3]],L1=C[V[APPROACH.length]],LE=C[C.length-1];hp=Math.max(0,Math.min(21,hp));return hp<1?L0+(L1-L0)*hp:L1+(hp-1)/20*(LE-L1)}
+// Rider position from the exact score: every point counts, even short of the next hairpin.
+const progOf=s=>Math.min(21,Math.max(0,s/PER));
+function climbFor(s,el){drawClimb(hpOf(s),el,lenOf(progOf(s)))}
 function riderT(len){const r=roadAt(len),dir=Math.sign(r.dx)||1,sc=Math.min(.95,Math.max(.24,.2+roadW(r.y)/75));return `translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) scale(${(dir*sc).toFixed(3)} ${sc.toFixed(3)})`}
 function flagSVG(len,hp){const r=roadAt(len),sc=Math.min(.95,Math.max(.24,.2+roadW(r.y)/75)),lab=placeName(hp).toUpperCase(),lw=lab.length*8.6+18;
 const lx=Math.min(590-lw/2,Math.max(10+lw/2,r.x)),ly=Math.max(22,r.y-112*sc-14);
@@ -1564,12 +1567,13 @@ CLIMB_LAST=hp;
 
 // Between rounds: ride the rider up from the old spot to the new one, unlocking scenery on the way.
 let ANIM_ID=0;
-function animateClimb(el,from,to,done){
+function animateClimb(el,fromS,toS,done){
  const id=++ANIM_ID,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const l0=lenOf(from),l1=lenOf(to),dur=reduce||to<=from?0:Math.min(2600,900+160*(to-from));
- let cur=from;CLIMB_LAST=from;drawClimb(from,el);
+ const from=hpOf(fromS),to=hpOf(toS),l0=lenOf(progOf(fromS)),l1=lenOf(progOf(toS));
+ const dur=reduce||l1<=l0?0:Math.min(2600,700+60*(progOf(toS)-progOf(fromS))*4);
+ let cur=from;CLIMB_LAST=from;drawClimb(from,el,l0);
  const t0=performance.now();let fin=false;
- const finish=()=>{if(fin||id!==ANIM_ID)return;fin=true;el.onclick=null;if(cur!==to){CLIMB_LAST=cur;drawClimb(to,el)}done&&done()};
+ const finish=()=>{if(fin||id!==ANIM_ID)return;fin=true;el.onclick=null;if(cur!==to){CLIMB_LAST=cur;cur=to}drawClimb(to,el,l1);done&&done()};
  el.onclick=finish;
  const step=now=>{if(fin||id!==ANIM_ID)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,len=l0+(l1-l0)*e;
   let k=cur;while(k<to&&lenOf(k+1)<=len+.01)k++;
@@ -1578,18 +1582,18 @@ function animateClimb(el,from,to,done){
   if(t<1)requestAnimationFrame(step);else finish()};
  requestAnimationFrame(step);
 }
-// Show the climb in place of the answer box (or the map), riding up from the spot before this round.
+// Show the climb in place of the answer box (or the map), riding up from the score before this round.
 function showClimbHere(){
- const to=hpOf(S.score),from=S.prevHp==null?to:Math.min(S.prevHp,to);
- $('climbwrap').hidden=false;
- animateClimb($('climbanim'),from,to,()=>{CLIMB_LAST=to;drawClimb(to)});
+ const to=S.score,from=S.prevScore==null?to:Math.min(S.prevScore,to);
+ $('climbwrap').hidden=false;$('climbcard').hidden=true;
+ animateClimb($('climbanim'),from,to,()=>{CLIMB_LAST=hpOf(to);climbFor(to)});
 }
-function hideClimbHere(){ANIM_ID++;$('climbwrap').hidden=true;$('climbanim').innerHTML=''}
+function hideClimbHere(){ANIM_ID++;$('climbwrap').hidden=true;$('climbanim').innerHTML='';$('climbcard').hidden=false}
 
 // ---------- Game flow ----------
 let S={};
 const fresh=()=>({mode:'prompt',i:0,score:0,log:[],k:0,mys:null,wrong:[]});
-function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);$('archive').hidden=$('bonus').hidden=id==='play'}
+function show(id){['home','play','result'].forEach(s=>$(s).hidden=s!==id);if(id!=='play')hideClimbHere();$('archive').hidden=$('bonus').hidden=id==='play'}
 
 function renderPast(){
 const rows=[];
@@ -1606,7 +1610,7 @@ $('homeLabel').textContent=`Today · Stage ${TODAY_N+1}`;
 const v=saved(TODAY);
 $('homemsg').textContent=v?`You’ve ridden today’s stage: ${v.score} points, ${placeName(v.hp)}.`:'';
 $('start').textContent=v?'See your stage':'Clip in';
-drawClimb(v?v.hp:0);
+climbFor(v?v.score:0);
 renderPast();bonusBest();
 $('homelb').hidden=!LB_URL;loadBoard(TODAY_N+1,'homeboard',5);$('giveup').textContent='Give up';
 try{window.scrollTo(0,0)}catch(e){}
@@ -1644,7 +1648,7 @@ if(cur.map)revealMap(cur,MAPDEF[cur.map],null);
 }
 function lock(entry,html){
 S.ended=true;clearInterval(S.tid);
-S.prevHp=hpOf(S.score);S.log.push(entry);S.score+=entry.p;
+S.prevScore=S.score;S.log.push(entry);S.score+=entry.p;
 $('fb').innerHTML=html;
 $('ans').disabled=true;$('go').disabled=true;$('lockpin').disabled=true;
 $('next').hidden=false;$('next').textContent=S.i>=ROUND.length-1?(S.bonus?'See your score →':'Mystery rider →'):'Next →';
@@ -1718,7 +1722,7 @@ $('fb').textContent='Not them. Here’s another clue.';$('ans').value='';renderC
 function finishMystery(won){
 if(S.ended)return;S.ended=true;
 const p=won?Math.max(25,100-15*S.k):0;
-S.mys={won,k:S.k,p,name:RIDER.name};S.prevHp=hpOf(S.score);S.score+=p;
+S.mys={won,k:S.k,p,name:RIDER.name};S.prevScore=S.score;S.score+=p;
 S.log.push({qi:-1,a:won?`${RIDER.name} in ${S.k+1} clue${S.k?'s':''}`:`It was ${RIDER.name}`,p,wrong:S.wrong||[]});
 $('clues').innerHTML=RIDER.clues.map(c=>`<li>${c}</li>`).join('');
 $('fb').innerHTML=won?`<span class="tier">Got them</span> · ${RIDER.name} · +${p}`:`<span class="tier">Unlucky</span> · it was ${RIDER.name}.`;
@@ -1810,7 +1814,7 @@ return `<li><p class="rq">${q.q}</p><p class="ra"><span>${t} ${e.a}</span><span>
 $('stripnote').hidden=!stripped;
 $('sharebox').textContent=shareText(rec);$('sharemsg').textContent='';
 showBoard(rec);
-drawClimb(rec.hp);
+climbFor(rec.score);
 renderPast();
 }
 
