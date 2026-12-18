@@ -113,6 +113,7 @@ input:focus{box-shadow:0 0 0 3px rgba(200,65,43,.2)}
 </div>
 <div id="fb" class="fb"></div>
 <div class="actions"><button id="next" hidden>Next</button><button id="giveup" class="ghost" hidden>Give up</button></div>
+<div id="climbwrap"><div id="climbanim"></div><p id="climbcap" class="muted"></p></div>
 </section>
 
 <style>
@@ -148,7 +149,13 @@ pre.share{background:#fff;border:1.5px solid var(--ink);border-radius:10px;paddi
 </section>
 
 <style>
-#climb svg{display:block;width:100%;height:auto;border-radius:8px}
+#climb svg,#climbanim svg{display:block;width:100%;height:auto;border-radius:8px}
+#climbanim{cursor:pointer}
+#climbanim .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+#climbwrap{display:none}
+#play.anim>*{display:none}
+#play.anim>#climbwrap{display:block}
+#climbcap{text-align:center;margin:10px 0 0;font-size:13px;letter-spacing:.04em}
 </style>
 <section class="card">
 <p class="label">The climb</p>
@@ -1526,20 +1533,18 @@ function sceneryLayer(hp,kind){
  return out;
 }
 
-function drawClimb(hp){
-const {V,C,P}=ROAD;
-const L0=C[V[3]],L1=C[V[APPROACH.length]],LE=C[C.length-1];
-const len=hp<=0?L0:L1+(Math.min(hp,21)-1)/20*(LE-L1);
-const r=roadAt(len);
-const dir=Math.sign(r.dx)||1;
-const sc=Math.min(.95,Math.max(.24,.2+roadW(r.y)/75));
-const lab=placeName(hp).toUpperCase();
-const lw=lab.length*8.6+18;
-const lx=Math.min(590-lw/2,Math.max(10+lw/2,r.x)), ly=Math.max(22,r.y-112*sc-14);
+function lenOf(hp){const {V,C}=ROAD;const L0=C[V[3]],L1=C[V[APPROACH.length]],LE=C[C.length-1];return hp<=0?L0:L1+(Math.min(hp,21)-1)/20*(LE-L1)}
+function riderT(len){const r=roadAt(len),dir=Math.sign(r.dx)||1,sc=Math.min(.95,Math.max(.24,.2+roadW(r.y)/75));return `translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) scale(${(dir*sc).toFixed(3)} ${sc.toFixed(3)})`}
+function flagSVG(len,hp){const r=roadAt(len),sc=Math.min(.95,Math.max(.24,.2+roadW(r.y)/75)),lab=placeName(hp).toUpperCase(),lw=lab.length*8.6+18;
+const lx=Math.min(590-lw/2,Math.max(10+lw/2,r.x)),ly=Math.max(22,r.y-112*sc-14);
+return `<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})"><path d="M${-lw/2-8} -12H${lw/2+8}L${lw/2+1} 0L${lw/2+8} 12H${-lw/2-8}L${-lw/2-1} 0Z" fill="${RED}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text y="5.5" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" letter-spacing="1.5" fill="${CREAM}">${lab}</text></g>`}
+function drawClimb(hp,el,len){
+el=el||$('climb');if(len==null)len=lenOf(hp);
+const {P}=ROAD;
 const [sx,sy]=P[P.length-1];
 const cx=528,cy=104;
 const rays=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=38,r2=i%2?46:52;return `M${(cx+r1*Math.cos(a)).toFixed(1)} ${(cy+r1*Math.sin(a)).toFixed(1)}L${(cx+r2*Math.cos(a)).toFixed(1)} ${(cy+r2*Math.sin(a)).toFixed(1)}`}).join('');
-$('climb').innerHTML=`<svg viewBox="0 0 600 ${CH}" role="img" aria-label="Alpe d’Huez climb, rider at ${placeName(hp)}">
+el.innerHTML=`<svg viewBox="0 0 600 ${CH}" role="img" aria-label="Alpe d’Huez climb, rider at ${placeName(hp)}">
 <rect width="600" height="${CH}" fill="#fffdf8"/>
 <path d="${rays}" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
 <circle cx="${cx}" cy="${cy}" r="30" fill="${CREAM}" stroke="${INK}" stroke-width="2.2"/>
@@ -1554,10 +1559,32 @@ ${spark(sx-26,sy-20,6)}${spark(sx+34,sy-4,4)}
 <text x="24" y="698" font-family="Anton,Impact,sans-serif" font-size="13" letter-spacing="2.4" fill="#aebbd3">13.8 KM · 8.1% · 21 VIRAGES</text>
 <text x="576" y="692" text-anchor="end" font-family="Shrikhand,Georgia,serif" font-size="25" fill="${CREAM}">${placeName(hp)}</text>
 ${sceneryLayer(hp,"front")}
-<g transform="translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) scale(${(dir*sc).toFixed(3)} ${sc.toFixed(3)})">${RIDER_SVG}</g>
-<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})"><path d="M${-lw/2-8} -12H${lw/2+8}L${lw/2+1} 0L${lw/2+8} 12H${-lw/2-8}L${-lw/2-1} 0Z" fill="${RED}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text y="5.5" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" letter-spacing="1.5" fill="${CREAM}">${lab}</text></g>
+<g class="rdr" transform="${riderT(len)}">${RIDER_SVG}</g>
+<g class="flg">${flagSVG(len,hp)}</g>
 </svg>`;
 CLIMB_LAST=hp;
+}
+
+// Between rounds: ride the rider up from the old spot to the new one, unlocking scenery on the way.
+function animateClimb(el,from,to,done){
+ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const l0=lenOf(from),l1=lenOf(to),dur=reduce?0:Math.min(2600,900+160*(to-from));
+ let cur=from;CLIMB_LAST=from;drawClimb(from,el);
+ const t0=performance.now();let fin=false;
+ const finish=()=>{if(fin)return;fin=true;el.onclick=null;done&&done()};
+ el.onclick=finish;
+ const step=now=>{if(fin)return;const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,len=l0+(l1-l0)*e;
+  let k=cur;while(k<to&&lenOf(k+1)<=len+.01)k++;
+  if(k!==cur){CLIMB_LAST=cur;drawClimb(k,el,len);cur=k}
+  const g=el.querySelector('.rdr');if(g)g.setAttribute('transform',riderT(len));const f=el.querySelector('.flg');if(f)f.innerHTML=flagSVG(len,cur);
+  if(t<1)requestAnimationFrame(step);else setTimeout(finish,reduce?1100:800)};
+ requestAnimationFrame(step);
+}
+function rideThen(next){
+ const to=hpOf(S.score),from=S.prevHp==null?to:S.prevHp;
+ if(S.bonus||to<=from){drawClimb(to);return next()}
+ const play=$('play');play.classList.add('anim');$('climbcap').textContent=`${placeName(to)} · tap to skip`;
+ animateClimb($('climbanim'),from,to,()=>{play.classList.remove('anim');$('climbanim').innerHTML='';CLIMB_LAST=to;drawClimb(to);next()});
 }
 
 // ---------- Game flow ----------
@@ -1618,11 +1645,11 @@ if(cur.map)revealMap(cur,MAPDEF[cur.map],null);
 }
 function lock(entry,html){
 S.ended=true;clearInterval(S.tid);
-S.log.push(entry);S.score+=entry.p;
+S.prevHp=hpOf(S.score);S.log.push(entry);S.score+=entry.p;
 $('fb').innerHTML=html;
 $('ans').disabled=true;$('go').disabled=true;$('lockpin').disabled=true;
 $('next').hidden=false;$('next').textContent=S.i>=ROUND.length-1?(S.bonus?'See your score →':'Mystery rider →'):'Next →';
-if(!S.bonus)drawClimb(hpOf(S.score));
+
 }
 // During play only the score shows. Every answer comes out on the results card.
 function lockText(a,typed){
@@ -1692,13 +1719,12 @@ $('fb').textContent='Not them. Here’s another clue.';$('ans').value='';renderC
 function finishMystery(won){
 if(S.ended)return;S.ended=true;
 const p=won?Math.max(25,100-15*S.k):0;
-S.mys={won,k:S.k,p,name:RIDER.name};S.score+=p;
+S.mys={won,k:S.k,p,name:RIDER.name};S.prevHp=hpOf(S.score);S.score+=p;
 S.log.push({qi:-1,a:won?`${RIDER.name} in ${S.k+1} clue${S.k?'s':''}`:`It was ${RIDER.name}`,p,wrong:S.wrong||[]});
 $('clues').innerHTML=RIDER.clues.map(c=>`<li>${c}</li>`).join('');
 $('fb').innerHTML=won?`<span class="tier">Got them</span> · ${RIDER.name} · +${p}`:`<span class="tier">Unlucky</span> · it was ${RIDER.name}.`;
 $('ans').disabled=true;$('go').disabled=true;$('giveup').hidden=true;
 $('next').hidden=false;$('next').textContent='Finish the climb →';
-drawClimb(hpOf(S.score));
 }
 
 // ---------- Bonus: Where the hell is Huez? ----------
@@ -1794,7 +1820,7 @@ $('go').onclick=()=>S.mode==='mystery'?mysterySubmit():submitText();
 $('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('go').click()}});
 $('lockpin').onclick=finishMap;
 $('giveup').onclick=()=>{if(S.mode==='bonusdone')home();else finishMystery(false)};
-$('next').onclick=()=>{if(S.mode==='bonusdone')startBonus();else if(S.mode==='mystery')complete();else{S.i++;nextPrompt()}};
+$('next').onclick=()=>{if(S.mode==='bonusdone')startBonus();else if(S.mode==='mystery')rideThen(complete);else rideThen(()=>{S.i++;nextPrompt()})};
 $('bonusgo').onclick=startBonus;
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText($('sharebox').textContent);$('sharemsg').textContent='Copied.'}catch(e){$('sharemsg').textContent='Copy the text above.'}};
 
