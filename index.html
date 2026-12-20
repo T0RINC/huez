@@ -218,7 +218,7 @@ const EPOCH=Date.UTC(2026,11,14);
 const dayIdx=ds=>{const [y,m,d]=ds.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-EPOCH)/864e5)};
 const dateOf=i=>{const t=new Date(EPOCH+i*864e5);return `${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`};
 const labelOf=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
-const PER=25, TIME=25;
+const PER=25, TIME=30;
 const INK='#16213a',NAVY='#213b6b',RED='#c8412b',CREAM='#fbf3e4';
 
 // ---------- Question bank. Every set is closed. "Men's"/"women's" is stated, or both count. ----------
